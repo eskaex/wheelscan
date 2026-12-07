@@ -1,0 +1,412 @@
+{
+  "annotation": {
+    "foto_dibaca": 25195,
+    "kotak_dibaca": 88129,
+    "kotak_dipakai": 20000,
+    "median_kotak_per_foto": 2.0,
+    "pct_foto_multi": 0.5953562214725144,
+    "max_kotak_per_foto": 40,
+    "pct_kotak_kecil": 0.5684621407255274,
+    "min_side": 48,
+    "kuota": 2500,
+    "dibuang": {
+      "terlalu kecil (sisi < 48 px)": 50098,
+      "maks. 2 per kelas per foto": 3727,
+      "kuota kelas penuh (2500)": 14304
+    },
+    "format": {
+      "kolom": [
+        "captions",
+        "coco_url",
+        "cocoid",
+        "file_name",
+        "flickr_url",
+        "height",
+        "vehicle_bbox_labels",
+        "vehicle_bboxes_xywh",
+        "vehicle_labels",
+        "width"
+      ],
+      "ukuran_foto": [
+        480,
+        640
+      ],
+      "contoh_kotak_xywh": [
+        [
+          52.36000061035156,
+          387.7699890136719,
+          176.36000061035156,
+          157.6199951171875
+        ],
+        [
+          52.63999938964844,
+          353.7799987792969,
+          124.58000183105469,
+          59.470001220703125
+        ]
+      ],
+      "contoh_label": [
+        "car",
+        "truck"
+      ]
+    },
+    "per_kelas_dibaca": {
+      "car": 40141,
+      "truck": 9142,
+      "train": 4212,
+      "motorcycle": 7961,
+      "bicycle": 6478,
+      "airplane": 4703,
+      "bus": 5534,
+      "boat": 9958
+    }
+  },
+  "d2_mapping": {
+    "sumber": "parquet",
+    "foto_asli": 2733,
+    "kelas_asli": 16,
+    "foto_per_split_asli": {
+      "train": 2413,
+      "validation": 320
+    },
+    "kelas": {
+      "Ambulance": {
+        "jumlah": 132,
+        "menjadi": null
+      },
+      "Barge": {
+        "jumlah": 200,
+        "menjadi": null
+      },
+      "Bicycle": {
+        "jumlah": 200,
+        "menjadi": "bicycle"
+      },
+      "Boat": {
+        "jumlah": 200,
+        "menjadi": "boat"
+      },
+      "Bus": {
+        "jumlah": 200,
+        "menjadi": "bus"
+      },
+      "Car": {
+        "jumlah": 200,
+        "menjadi": "car"
+      },
+      "Cart": {
+        "jumlah": 51,
+        "menjadi": null
+      },
+      "Helicopter": {
+        "jumlah": 200,
+        "menjadi": null
+      },
+      "Limousine": {
+        "jumlah": 74,
+        "menjadi": null
+      },
+      "Motorcycle": {
+        "jumlah": 200,
+        "menjadi": "motorcycle"
+      },
+      "Segway": {
+        "jumlah": 153,
+        "menjadi": null
+      },
+      "Snowmobile": {
+        "jumlah": 123,
+        "menjadi": null
+      },
+      "Tank": {
+        "jumlah": 200,
+        "menjadi": null
+      },
+      "Taxi": {
+        "jumlah": 200,
+        "menjadi": "car"
+      },
+      "Truck": {
+        "jumlah": 200,
+        "menjadi": "truck"
+      },
+      "Van": {
+        "jumlah": 200,
+        "menjadi": null
+      }
+    },
+    "foto_dipakai": 1400,
+    "dipakai_per_kelas": {
+      "bicycle": 200,
+      "boat": 200,
+      "bus": 200,
+      "car": 400,
+      "motorcycle": 200,
+      "truck": 200
+    },
+    "pembagian": {
+      "latih": 0.4,
+      "validasi": 0.1,
+      "uji": 0.5
+    }
+  },
+  "n_total": 21395,
+  "n_split": {
+    "train": 14600,
+    "val": 3112,
+    "test": 2983,
+    "d2": 700
+  },
+  "train_counts": {
+    "airplane": 1777,
+    "bicycle": 1848,
+    "boat": 1848,
+    "bus": 1853,
+    "car": 1856,
+    "motorcycle": 1885,
+    "train": 1759,
+    "truck": 1774
+  },
+  "imbalance_ratio": 1.0716316088686755,
+  "largest": "motorcycle",
+  "smallest": "train",
+  "max_prop_gap_d1": 0.02262044361746622,
+  "d2_classes": [
+    "bicycle",
+    "boat",
+    "bus",
+    "car",
+    "motorcycle",
+    "truck"
+  ],
+  "d2_missing": [
+    "airplane",
+    "train"
+  ],
+  "orig_size": {
+    "median_sisi_d1": 180.13883534651822,
+    "pct_upscaled_d1": 0.3420355088772193,
+    "rasio_median": {
+      "airplane": 2.551836094939543,
+      "bicycle": 1.0752358490566039,
+      "boat": 1.702729044834308,
+      "bus": 1.2971221532091097,
+      "car": 1.385290148448043,
+      "motorcycle": 1.0836021505376343,
+      "train": 1.6355932203389831,
+      "truck": 1.3991150442477875
+    }
+  },
+  "desc_key_md": "|                                                       |   mean |   std |    min |    50% |    max |   skew |\n|:------------------------------------------------------|-------:|------:|-------:|-------:|-------:|-------:|\n| Rata-rata hue (jenis warna) (`warna_H_mean`)          |  0.376 | 0.158 |  0     |  0.391 |  0.924 | -0.352 |\n| Rata-rata saturasi (kepekatan warna) (`warna_S_mean`) |  0.267 | 0.141 |  0     |  0.248 |  0.992 |  0.869 |\n| Rata-rata kecerahan (`warna_V_mean`)                  |  0.456 | 0.133 |  0.035 |  0.453 |  0.962 |  0.169 |\n| Variasi kecerahan (`warna_V_std`)                     |  0.232 | 0.052 |  0.035 |  0.233 |  0.42  | -0.17  |\n| Kontras GLCM (0\u00b0) (`tekstur_glcm_contrast_0`)         |  6.31  | 3.883 |  0.107 |  5.629 | 38.113 |  1.239 |\n| Homogenitas GLCM (0\u00b0) (`tekstur_glcm_homogeneity_0`)  |  0.632 | 0.104 |  0.254 |  0.628 |  0.949 |  0.115 |\n| Energi GLCM (0\u00b0) (`tekstur_glcm_energy_0`)            |  0.161 | 0.087 |  0.051 |  0.135 |  0.821 |  2.756 |\n| Korelasi GLCM (0\u00b0) (`tekstur_glcm_correlation_0`)     |  0.935 | 0.038 |  0.67  |  0.942 |  0.998 | -1.378 |\n| Kepadatan tepi (Canny) (`tepi_kepadatan`)             |  0.128 | 0.035 |  0     |  0.132 |  0.252 | -0.402 |\n| Hu moment ke-1 (bentuk) (`bentuk_hu_1`)               | -0.073 | 0.127 | -1.648 | -0.049 |  0.268 | -1.816 |",
+  "n_nan": 0,
+  "n_inf": 0,
+  "n_constant": 0,
+  "n_high_skew": 49,
+  "range_ratio": 741.5161913097199,
+  "median_by_class": {
+    "warna_S_mean": {
+      "airplane": 0.21564431488513947,
+      "bicycle": 0.22508946061134338,
+      "boat": 0.25837187469005585,
+      "bus": 0.28150424361228943,
+      "car": 0.25438258051872253,
+      "motorcycle": 0.2384025752544403,
+      "train": 0.2685020864009857,
+      "truck": 0.24315837770700455
+    },
+    "warna_V_mean": {
+      "airplane": 0.5754408836364746,
+      "bicycle": 0.41326533257961273,
+      "boat": 0.4930601865053177,
+      "bus": 0.4515232443809509,
+      "car": 0.42090992629528046,
+      "motorcycle": 0.40705662965774536,
+      "train": 0.4420764446258545,
+      "truck": 0.448610320687294
+    },
+    "warna_V_std": {
+      "airplane": 0.2119896411895752,
+      "bicycle": 0.21198131144046783,
+      "boat": 0.22852104157209396,
+      "bus": 0.24691630899906158,
+      "car": 0.23799911886453629,
+      "motorcycle": 0.2388746589422226,
+      "train": 0.24358148872852325,
+      "truck": 0.24109724164009094
+    },
+    "tekstur_glcm_contrast_0": {
+      "airplane": 4.176181316375732,
+      "bicycle": 6.5229761600494385,
+      "boat": 5.473825216293335,
+      "bus": 6.002952575683594,
+      "car": 4.348271608352661,
+      "motorcycle": 7.291399955749512,
+      "train": 6.1572957038879395,
+      "truck": 5.692328929901123
+    },
+    "tekstur_glcm_homogeneity_0": {
+      "airplane": 0.7355887293815613,
+      "bicycle": 0.5819174349308014,
+      "boat": 0.6308473944664001,
+      "bus": 0.627066433429718,
+      "car": 0.6653386056423187,
+      "motorcycle": 0.5807893872261047,
+      "train": 0.5935218334197998,
+      "truck": 0.6301336288452148
+    },
+    "tekstur_glcm_energy_0": {
+      "airplane": 0.20185434818267822,
+      "bicycle": 0.12711765617132187,
+      "boat": 0.13995955884456635,
+      "bus": 0.12746527791023254,
+      "car": 0.14427804201841354,
+      "motorcycle": 0.12210667133331299,
+      "train": 0.12274966388940811,
+      "truck": 0.13294652849435806
+    },
+    "tepi_kepadatan": {
+      "airplane": 0.09454345703125,
+      "bicycle": 0.144134521484375,
+      "boat": 0.124114990234375,
+      "bus": 0.13934326171875,
+      "car": 0.122650146484375,
+      "motorcycle": 0.14599609375,
+      "train": 0.13677978515625,
+      "truck": 0.13232421875
+    },
+    "bentuk_hu_1": {
+      "airplane": -0.11966283619403839,
+      "bicycle": -0.0006340331165120006,
+      "boat": -0.05567421764135361,
+      "bus": -0.034002311527729034,
+      "car": -0.09878189116716385,
+      "motorcycle": 0.008127651177346706,
+      "train": -0.0431448295712471,
+      "truck": -0.055838363245129585
+    }
+  },
+  "top_corr_pairs": [
+    [
+      "Homogenitas GLCM (0\u00b0)",
+      "Kepadatan tepi (Canny)",
+      -0.8800370941715416
+    ],
+    [
+      "Kepadatan tepi (Canny)",
+      "Hu moment ke-1 (bentuk)",
+      0.870416269057473
+    ],
+    [
+      "Kontras GLCM (0\u00b0)",
+      "Homogenitas GLCM (0\u00b0)",
+      -0.7783222997401591
+    ]
+  ],
+  "pct_pairs_above_09": 0.0007068510936877506,
+  "n_pairs_above_09": 1226,
+  "redundant_by_group": {
+    "bentuk/tepi": 0.8876975169300225,
+    "tekstur": 0.7058823529411765,
+    "warna": 0.0
+  },
+  "anova_top10": [
+    [
+      "tekstur_glcm_homogeneity_45",
+      523.8193550786507
+    ],
+    [
+      "tekstur_glcm_homogeneity_135",
+      520.5131494791646
+    ],
+    [
+      "tekstur_lbp_2",
+      517.2163454112699
+    ],
+    [
+      "tekstur_glcm_homogeneity_90",
+      488.7404512817339
+    ],
+    [
+      "tepi_kepadatan",
+      470.7071499358682
+    ],
+    [
+      "tekstur_glcm_homogeneity_0",
+      467.22541198314326
+    ],
+    [
+      "tekstur_glcm_energy_45",
+      457.40730934236336
+    ],
+    [
+      "tekstur_glcm_energy_135",
+      457.0214312016006
+    ],
+    [
+      "tekstur_glcm_energy_0",
+      442.2544585681011
+    ],
+    [
+      "tekstur_glcm_energy_90",
+      436.86124319469366
+    ]
+  ],
+  "anova_share": {
+    "Semua fitur": {
+      "warna": 0.030595813204508857,
+      "tekstur": 0.01825013419216318,
+      "bentuk/tepi": 0.951154052603328
+    },
+    "Top 50": {
+      "warna": 0.04,
+      "tekstur": 0.56,
+      "bentuk/tepi": 0.4
+    },
+    "Top 200": {
+      "warna": 0.04,
+      "tekstur": 0.16,
+      "bentuk/tepi": 0.8
+    },
+    "Top 600": {
+      "warna": 0.028333333333333332,
+      "tekstur": 0.055,
+      "bentuk/tepi": 0.9166666666666666
+    }
+  },
+  "share_color_top50": 0.04,
+  "share_color_all": 0.030595813204508857,
+  "lda_train_acc": 0.7532191780821917,
+  "pca_pc2": 0.0883221683089619,
+  "pca_k80": null,
+  "pca_k90": null,
+  "outlier_by_group": {
+    "warna": 0.05507450132179764,
+    "tekstur": 0.04169621273166801,
+    "bentuk/tepi": 0.006668844120102662
+  },
+  "outlier_total": 0.008789108743446643,
+  "feat_over_10pct_outlier": 6,
+  "rows_over_10pct": 0.0,
+  "domain": {
+    "warna_V_mean": {
+      "median_d1": 0.45268481969833374,
+      "median_d2": 0.4551817625761032,
+      "effect_size_d": 0.007344229047182035
+    },
+    "warna_S_mean": {
+      "median_d1": 0.2476675659418106,
+      "median_d2": 0.29191727936267853,
+      "effect_size_d": 0.3344113108764114
+    },
+    "tepi_kepadatan": {
+      "median_d1": 0.1314697265625,
+      "median_d2": 0.131988525390625,
+      "effect_size_d": -0.022238085940829384
+    },
+    "tekstur_glcm_homogeneity_0": {
+      "median_d1": 0.6285610795021057,
+      "median_d2": 0.6386426389217377,
+      "effect_size_d": 0.10590729600092873
+    }
+  }
+}
