@@ -1,0 +1,16 @@
+{
+  "jumlah_awal": 21400,
+  "jumlah_akhir": 21395,
+  "dibuang": {
+    "duplikat (split sama)": 5
+  },
+  "ambang_foto_kosong_std": 3.0,
+  "per_split_akhir": {
+    "d1/test": 2983,
+    "d1/train": 14040,
+    "d1/val": 2972,
+    "d2/test": 700,
+    "d2/train": 560,
+    "d2/val": 140
+  }
+}
