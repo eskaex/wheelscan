@@ -1,0 +1,11 @@
+# Training dijalankan di Kaggle (PyTorch sudah terpasang di Kaggle)
+datasets
+scikit-learn
+scikit-image
+joblib
+pandas
+matplotlib
+pillow
+tabulate
+streamlit
+scipy

@@ -1,0 +1,7 @@
+data/
+models/
+deploy/
+results/preds/
+*.zip
+__pycache__/
+.ipynb_checkpoints/
