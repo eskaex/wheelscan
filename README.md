@@ -9,7 +9,7 @@ Final Project Machine Learning, Program Studi Informatika, Universitas Kristen D
 
 | NIM | Nama | Bagian |
 |---|---|---|
-| 71241080 | Grace Violin | Dataset, pembersihan data, EDA, CNN pembanding, laporan akhir |
+| 71241080 | Grace Violin | Dataset, pembersihan data, EDA, CNN pembanding |
 | 71241085 | Samuel Kristos Xavier | Ekstraksi fitur, model klasik dan tuning, analisis hasil, aplikasi, notebook |
 
 - Aplikasi: https://wheelscan.streamlit.app
@@ -24,8 +24,7 @@ Final Project Machine Learning, Program Studi Informatika, Universitas Kristen D
 | Naive Bayes | 0.472 | 0.457 | 0.497 |
 | CNN (pembanding) | 0.824 | 0.798 | 0.826 |
 
-Model aplikasi dipilih dari model klasik dengan macro-F1 validasi tertinggi. CNN hanya menjadi pembanding,
-sesuai proposal.
+Model aplikasi dipilih dari model klasik dengan macro-F1 validasi tertinggi. CNN hanya menjadi pembanding.
 
 ## Isi repo
 
@@ -45,6 +44,6 @@ sesuai proposal.
 | `results/` | Semua angka, tabel, dan grafik hasil training |
 | `laporan/` | Laporan akhir dan kerangka presentasi |
 
-Folder `data/` dan `models/` tidak diunggah karena ukurannya besar (dataset 13.5 GB, model lebih dari 200 MB).
+Folder `data/` dan `models/` tidak diupload karena ukurannya besar (dataset 13.5 GB, model lebih dari 200 MB).
 Model yang dipakai aplikasi ada di repo `wheelscan-app`.
 
