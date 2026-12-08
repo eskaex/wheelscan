@@ -1,0 +1,41 @@
+{
+  "model": "nb",
+  "baris_latih": 14600,
+  "kolom_awal": 1863,
+  "nilai_hilang_diimputasi": 0,
+  "persen_nilai_dipotong_outlier": 1.937,
+  "fitur_konstan_dibuang": 0,
+  "kolom_setelah_varian": 1863,
+  "k_terpilih": 1000,
+  "fitur_terpilih_per_kelompok": {
+    "warna": 24,
+    "tekstur": 34,
+    "bentuk/tepi": 942
+  },
+  "fitur_awal_per_kelompok": {
+    "warna": 57,
+    "tekstur": 34,
+    "bentuk/tepi": 1772
+  },
+  "setelah_standardisasi": {
+    "mean_rata2": 5.582503644583172e-19,
+    "std_rata2": 1.0
+  },
+  "contoh_fitur_terpilih": [
+    "warna_hist_H_08",
+    "warna_hist_H_09",
+    "warna_hist_H_14",
+    "warna_hist_H_15",
+    "warna_hist_S_11",
+    "warna_hist_S_12",
+    "warna_hist_V_00",
+    "warna_hist_V_01",
+    "warna_hist_V_02",
+    "warna_hist_V_03",
+    "warna_hist_V_04",
+    "warna_hist_V_05",
+    "warna_hist_V_06",
+    "warna_hist_V_11",
+    "warna_hist_V_12"
+  ]
+}
