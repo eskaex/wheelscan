@@ -1,4 +1,3 @@
-"""Fungsi bersama: membaca manifest, pembagian data, dan tabel fitur (dengan cache)."""
 import time
 from pathlib import Path
 
@@ -16,22 +15,18 @@ SPLIT_NAMES = {
     "d2": "Uji Dataset 2",
 }
 
-
 def load_manifest():
-    """Manifest bersih (hasil clean_data.py); kalau belum ada, manifest mentah."""
     p = Path("data/manifest_clean.csv")
     if not p.exists():
         print("PERINGATAN: data/manifest_clean.csv belum ada, memakai manifest mentah. "
               "Jalankan clean_data.py dulu.")
         p = Path("data/manifest.csv")
     man = pd.read_csv(p)
-    if "split" in man and man["split"].isna().any():  # versi lama: Dataset 2 tanpa split
+    if "split" in man and man["split"].isna().any():
         man.loc[man["split"].isna() & (man["dataset"] == "d2"), "split"] = "test"
     return man
 
-
 def split_masks(man):
-    """Latih/validasi gabungan D1+D2; uji dilaporkan terpisah per dataset."""
     ds, sp = man["dataset"].to_numpy(), man["split"].to_numpy()
     return {
         "train": sp == "train",
@@ -40,10 +35,8 @@ def split_masks(man):
         "d2": (ds == "d2") & (sp == "test"),
     }
 
-
 def _feat(path):
     return extract_features(preprocess(Image.open(path)))
-
 
 def build_feature_table(man, cache="data/features.npz"):
     cache = Path(cache)
