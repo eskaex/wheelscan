@@ -1,34 +1,3 @@
-"""
-Langkah 1: siapkan data.
-
-Dataset 1 (latih/validasi/uji): nirmalendu01/vehicle_dataset (subset "images")
-  Foto jalanan COCO dengan kotak kendaraan. Tiap kotak dipotong jadi satu foto
-  dengan satu label, lalu diubah ke 128x128.
-  Pembagian 70/15/15 berdasarkan cocoid (satu foto asal tidak pernah terbelah
-  ke dua split, jadi tidak ada kebocoran data).
-
-Dataset 2: aryadytm/vehicle-classification-512x512
-  Hanya kelas yang cocok dengan 8 kelas kita yang dipakai. Dibagi bertingkat per kelas:
-  40% latih, 10% validasi, 50% uji (holdout yang tidak pernah dilihat saat latih).
-  Alasannya: Dataset 1 hanya berisi potongan foto jalanan, sehingga model gagal pada foto
-  satu kendaraan dengan latar bersih (foto katalog). Sebagian Dataset 2 ikut dilatih supaya
-  model melihat kedua jenis foto.
-
-Hasil:
-  data/images/d1/{train,val,test}/<kelas>/*.jpg
-  data/images/d2/img/<kelas>/*.jpg
-  data/manifest.csv   (path, label, split, dataset, source_id, orig_w, orig_h)
-  data/dataset_stats.json  struktur anotasi Dataset 1 (kotak per foto, ukuran kotak, alasan kotak
-                           dibuang) dan pemetaan kelas Dataset 2 (dipakai/dibuang), untuk EDA dan laporan
-
-Kalau foto Dataset 1 sudah ada di data/images/d1 (dari jalankan sebelumnya),
-foto itu dipakai ulang dan Dataset 1 tidak diunduh lagi. Pakai --redo-d1 untuk mengulang.
-
-Contoh:
-  python prepare_data.py                    # default: maks 2500 potongan per kelas
-  python prepare_data.py --max-per-class 800   # versi cepat untuk uji coba
-  python prepare_data.py --redo-d1          # paksa ulang Dataset 1
-"""
 import argparse
 import csv
 import random
@@ -46,9 +15,6 @@ from features import CLASSES, preprocess
 
 D1_NAME = "nirmalendu01/vehicle_dataset"
 D2_NAME = "aryadytm/vehicle-classification-512x512"
-
-# Nama kelas Dataset 2 -> kelas kita (huruf besar/kecil diabaikan).
-# Kelas lain (Ambulance, Van, Helicopter, dll.) dibuang dan dilaporkan.
 D2_MAP = {"bicycle": "bicycle", "boat": "boat", "bus": "bus", "car": "car",
           "motorcycle": "motorcycle", "truck": "truck", "taxi": "car",
           "motorbike": "motorcycle", "ship": "boat", "airplane": "airplane",
@@ -60,16 +26,13 @@ D1_STATS = "_stats.json"
 SIZE_EDGES = [0, 24, 48, 64, 96, 128, 192, 256, 512]
 HEADER = ["path", "label", "split", "dataset", "source_id", "orig_w", "orig_h"]
 
-
 def split_of(cocoid):
     r = cocoid % 20
     return "train" if r < 14 else ("val" if r < 17 else "test")
 
-
 def save(img_u8, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(img_u8).save(path, quality=95)
-
 
 def size_bin(side):
     for lo, hi in zip(SIZE_EDGES, SIZE_EDGES[1:]):
@@ -77,15 +40,13 @@ def size_bin(side):
             return f"{lo}-{hi - 1}"
     return f">={SIZE_EDGES[-1]}"
 
-
 def prepare_d1(out, rows, max_per_class, min_side, max_per_image, pad):
     counts = Counter()
     seen = 0
-    # statistik anotasi (rencana EDA "struktur anotasi" di proposal)
-    boxes_per_photo = Counter()     # jumlah kotak kendaraan dalam satu foto
-    boxes_seen = Counter()          # semua kotak per kelas yang terbaca
-    dropped = defaultdict(Counter)  # alasan kotak dibuang -> per kelas
-    side_hist = Counter()           # sisi terpendek semua kotak yang terbaca
+    boxes_per_photo = Counter()
+    boxes_seen = Counter()
+    dropped = defaultdict(Counter)
+    side_hist = Counter()
     example = None
     retries = 0
     t0 = time.time()
@@ -109,7 +70,6 @@ def prepare_d1(out, rows, max_per_class, min_side, max_per_image, pad):
                 for (x, y, w, h), lab in zip(ex["vehicle_bboxes_xywh"], ex["vehicle_bbox_labels"]):
                     boxes_seen[lab] += 1
                     side_hist[size_bin(min(w, h))] += 1
-                    # urutan pemeriksaan hanya menentukan alasan yang dicatat, bukan kotak yang dipakai
                     if lab not in CLASSES:
                         dropped["label di luar 8 kelas"][lab] += 1
                         continue
@@ -138,7 +98,7 @@ def prepare_d1(out, rows, max_per_class, min_side, max_per_image, pad):
                     print(f"  {seen} foto dibaca ({el/60:.1f} menit) | " +
                           ", ".join(f"{c}:{counts[c]}" for c in CLASSES), flush=True)
             break
-        except Exception as e:  # koneksi putus saat streaming -> lanjut dari posisi terakhir
+        except Exception as e:
             retries += 1
             if retries > 5:
                 raise
@@ -161,9 +121,7 @@ def prepare_d1(out, rows, max_per_class, min_side, max_per_image, pad):
     (out / "d1" / D1_STATS).write_text(json.dumps(stats, indent=2))
     print("Dataset 1 selesai:", dict(counts))
 
-
 def d1_rows_from_disk(out):
-    """Baca ulang foto Dataset 1 yang sudah tersimpan (nama file: <cocoid>_<k>.jpg)."""
     meta = {}
     if (out / "d1" / D1_META).exists():
         with open(out / "d1" / D1_META) as f:
@@ -176,7 +134,6 @@ def d1_rows_from_disk(out):
                 rows.append([str(p), lab, sp, "d1", p.stem.split("_")[0]] + meta.get(str(p), ["", ""]))
     return rows
 
-
 def _d2_add(out, rows, counts, img, lab, key):
     p = out / "d2" / "img" / lab / f"{key}.jpg"
     w, h = img.size
@@ -184,9 +141,7 @@ def _d2_add(out, rows, counts, img, lab, key):
     rows.append([str(p), lab, "", "d2", key, w, h])
     counts[lab] += 1
 
-
 def assign_d2_splits(rows, frac_train, frac_val, seed=42):
-    """Bagi Dataset 2 bertingkat per kelas: latih / validasi / uji."""
     by_lab = defaultdict(list)
     for r in rows:
         by_lab[r[1]].append(r)
@@ -198,9 +153,7 @@ def assign_d2_splits(rows, frac_train, frac_val, seed=42):
         for i, r in enumerate(rs):
             r[2] = "train" if i < n_tr else ("val" if i < n_tr + n_va else "test")
 
-
 def d2_from_parquet(out, rows, counts, dropped, orig):
-    """Versi parquet yang dibuat Hugging Face untuk viewer (label sudah terbaca rapi)."""
     dd = load_dataset(D2_NAME, revision="refs/convert/parquet",
                       data_files={"train": "default/train/*.parquet",
                                   "validation": "default/validation/*.parquet"})
@@ -217,9 +170,7 @@ def d2_from_parquet(out, rows, counts, dropped, orig):
                 continue
             _d2_add(out, rows, counts, ex["image"], lab, f"{split_name}_{i}")
 
-
 def d2_from_zip(out, rows, counts, dropped, orig):
-    """Cadangan: unduh zip asli dan ambil label dari nama folder tiap foto."""
     from huggingface_hub import hf_hub_download
     for split_name in ("train", "validation"):
         path = hf_hub_download(D2_NAME, f"data/{split_name}.zip", repo_type="dataset")
@@ -229,8 +180,6 @@ def d2_from_zip(out, rows, counts, dropped, orig):
                 if (info.is_dir() or PurePosixPath(info.filename).suffix.lower() not in IMG_EXT
                         or any(x.startswith("__MACOSX") or x.startswith(".") for x in parts)):
                     continue
-                # label = folder tepat di atas file (bukan folder di atasnya, karena
-                # nama folder split "train" bisa tertukar dengan kelas kereta/train)
                 parent = parts[-2] if len(parts) >= 2 else "(tanpa folder)"
                 orig[split_name][parent] += 1
                 lab = D2_MAP.get(parent.strip().lower())
@@ -242,9 +191,7 @@ def d2_from_zip(out, rows, counts, dropped, orig):
                     img.load()
                 _d2_add(out, rows, counts, img, lab, f"{split_name}_{i}")
 
-
 def prepare_d2(out, rows, frac_train=0.4, frac_val=0.1):
-    """Mengembalikan True kalau berhasil. Gagal tidak menghentikan proses (uji eksternal dilewati)."""
     for name, fn in (("parquet", d2_from_parquet), ("zip", d2_from_zip)):
         shutil.rmtree(out / "d2", ignore_errors=True)
         new_rows, counts, dropped, orig = [], Counter(), Counter(), defaultdict(Counter)
@@ -277,9 +224,7 @@ def prepare_d2(out, rows, frac_train=0.4, frac_val=0.1):
           "eksternal. Jalankan prepare_data.py lagi nanti untuk mencoba ulang Dataset 2 saja. ***\n")
     return False
 
-
 def write_stats(out):
-    """Gabungkan statistik D1 dan D2 ke data/dataset_stats.json (dibaca eda.py dan make_report.py)."""
     stats = {}
     for key, p in (("d1", out / "d1" / D1_STATS), ("d2", out / "d2" / "_stats.json")):
         if p.exists():
@@ -287,14 +232,12 @@ def write_stats(out):
     Path("data").mkdir(exist_ok=True)
     Path("data/dataset_stats.json").write_text(json.dumps(stats, indent=2))
 
-
 def write_manifest(rows):
     Path("data").mkdir(exist_ok=True)
     with open("data/manifest.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(HEADER)
         w.writerows(rows)
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -308,7 +251,6 @@ def main():
     ap.add_argument("--d2-val", type=float, default=0.1, help="porsi Dataset 2 untuk validasi")
     ap.add_argument("--redo-d1", action="store_true", help="unduh ulang Dataset 1 walau fotonya sudah ada")
     a = ap.parse_args()
-
     out = Path(a.out)
     rows = d1_rows_from_disk(out) if not a.redo_d1 else []
     have_splits = {r[2] for r in rows}
@@ -323,8 +265,7 @@ def main():
         shutil.rmtree(out / "d1", ignore_errors=True)
         print("Menyiapkan Dataset 1 (streaming, bisa 10-30 menit)...")
         prepare_d1(out, rows, a.max_per_class, a.min_side, a.max_per_image, a.pad)
-    write_manifest(rows)  # simpan dulu, supaya hasil Dataset 1 aman kalau Dataset 2 gagal
-
+    write_manifest(rows)
     if not a.skip_d2:
         print("Menyiapkan Dataset 2...")
         prepare_d2(out, rows, a.d2_train, a.d2_val)
@@ -338,7 +279,6 @@ def main():
     for k in sorted(table):
         print(f"  {k:10s}", dict(table[k]), "total", sum(table[k].values()))
     print("Tersimpan: data/manifest.csv")
-
 
 if __name__ == "__main__":
     main()

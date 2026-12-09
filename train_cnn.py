@@ -1,13 +1,3 @@
-"""
-Langkah 3: latih CNN buatan sendiri sebagai pembanding akhir.
-
-CNN tidak memakai tabel fitur; ia belajar langsung dari piksel 128x128.
-Jalankan di Colab atau Kaggle dengan GPU T4 (Colab: Runtime > Change runtime type > T4 GPU).
-
-Contoh:
-  python train_cnn.py
-  python train_cnn.py --epochs 10 --no-augment
-"""
 import argparse
 import json
 import time
@@ -27,13 +17,10 @@ from features import CLASSES, preprocess
 RESULTS = Path("results")
 MODELS = Path("models")
 
-
 def load_images(paths):
     return np.stack([preprocess(Image.open(p)) for p in paths])
 
-
 def augment(x):
-    """Augmentasi ringan di GPU: flip horizontal + geser acak (pad 8 lalu crop)."""
     n = x.shape[0]
     flip = torch.rand(n, device=x.device) < 0.5
     x = torch.where(flip.view(-1, 1, 1, 1), x.flip(3), x)
@@ -42,7 +29,6 @@ def augment(x):
     x = pad[:, :, i:i + 128, j:j + 128]
     # variasi kecerahan
     return x * (1 + 0.2 * (torch.rand(n, 1, 1, 1, device=x.device) - 0.5))
-
 
 @torch.no_grad()
 def predict_proba(model, imgs, mean, std, device, bs=256):
@@ -53,7 +39,6 @@ def predict_proba(model, imgs, mean, std, device, bs=256):
         out.append(torch.softmax(model(xb), 1).cpu().numpy())
     return np.concatenate(out)
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--epochs", type=int, default=25)
@@ -61,7 +46,6 @@ def main():
     ap.add_argument("--lr", type=float, default=2e-3)
     ap.add_argument("--no-augment", action="store_true")
     a = ap.parse_args()
-
     torch.manual_seed(42)
     np.random.seed(42)
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -109,7 +93,6 @@ def main():
             total += loss.item() * len(b)
         pv = np.array(CLASSES)[predict_proba(model, imgs["val"], mean, std, device).argmax(1)]
         f1 = f1_score(labels["val"], pv, average="macro")
-        # macro-F1 latih pada 2.000 foto latih (tanpa augmentasi) untuk memantau overfitting
         sub = np.random.RandomState(ep).choice(len(ytr), min(2000, len(ytr)), replace=False)
         pt = np.array(CLASSES)[predict_proba(model, imgs["train"][sub], mean, std, device).argmax(1)]
         f1_tr = f1_score(labels["train"][sub], pt, average="macro")
@@ -138,7 +121,6 @@ def main():
     for sp in ("train", "val", "test", "d2"):
         if sp not in imgs:
             continue
-        # waktu prediksi diukur di CPU, satu per satu dari file foto, sama seperti di aplikasi
         if sp == "test":
             cpu_model = WheelScanCNN(len(CLASSES))
             cpu_model.load_state_dict(best_state)
@@ -165,7 +147,6 @@ def main():
     np.savez_compressed(RESULTS / "preds" / "cnn.npz", **preds)
     (RESULTS / "cnn.json").write_text(json.dumps(res, indent=2))
     print("Selesai. models/cnn.pt dan results/cnn.json tersimpan.")
-
 
 if __name__ == "__main__":
     main()

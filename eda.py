@@ -1,26 +1,3 @@
-"""
-Langkah 4: Exploratory Data Analysis (EDA).
-
-Semua angka dan kalimat insight dihitung dari data, bukan ditulis tangan.
-Analisis hubungan fitur (statistik, korelasi, ANOVA, PCA) memakai DATA LATIH saja,
-supaya tidak ada informasi data uji yang "bocor" ke keputusan pemodelan.
-
-Hasil di results/eda/:
-  00_struktur_anotasi.png      Dataset 1: kotak per foto, ukuran kotak, kotak dipakai vs dibuang (per alasan)
-  01_distribusi_kelas.png      jumlah foto per kelas x split x dataset (+ rasio ketidakseimbangan)
-  02_contoh_foto.png           contoh foto tiap kelas dari kedua dataset
-  03_foto_rata2.png            rata-rata piksel per kelas
-  04_ukuran_asli.png           ukuran asli kotak/foto sebelum diubah ke 128x128
-  05_statistik_deskriptif.csv  statistik deskriptif seluruh 1863 fitur (data latih)
-  06_boxplot_fitur.png         sebaran 8 fitur kunci per kelas
-  07_korelasi.png              korelasi fitur kunci + ringkasan redundansi
-  08_anova_top.png             20 fitur paling membedakan kelas (ANOVA F)
-  09_pca_lda.png               proyeksi 2D (PCA tanpa label, LDA dengan label) + varians PCA
-  10_outlier.png               proporsi outlier (aturan IQR) per kelompok fitur
-  11_domain_d1_vs_d2.png       perbedaan sebaran fitur Dataset 1 vs Dataset 2
-  insight.md                   ringkasan angka + insight untuk laporan
-  eda_summary.json             angka mentah
-"""
 import json
 from pathlib import Path
 
@@ -32,7 +9,6 @@ from sklearn.decomposition import PCA
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.feature_selection import f_classif
 from sklearn.preprocessing import StandardScaler
-
 from data_utils import build_feature_table, load_manifest, split_masks
 from features import CLASSES, DISPLAY_EN, DISPLAY_ID, feature_group, feature_names
 from plotstyle import CLASS_COLOR, DATASET_COLOR, DATASET_NAME, MUTED, label, setup
@@ -53,7 +29,6 @@ KEY = {
 BOX8 = ["warna_S_mean", "warna_V_mean", "warna_V_std", "tekstur_glcm_contrast_0",
         "tekstur_glcm_homogeneity_0", "tekstur_glcm_energy_0", "tepi_kepadatan", "bentuk_hu_1"]
 
-
 def pct(x):
     v = 100 * x
     return f"{v:.2f}%" if 0 < v < 1 else f"{v:.1f}%"
@@ -67,19 +42,15 @@ def save(fig, name):
     fig.savefig(OUT / name)
     plt.close(fig)
 
-
 def present(classes_series):
     s = set(classes_series)
     return [c for c in CLASSES if c in s]
 
-
-# ---------------------------------------------------------------- dataset
 def bin_start(b):
     return int(b.split("-")[0].lstrip(">="))
 
 
 def annotation_structure(ins):
-    """Rencana EDA no. 1 di proposal: struktur anotasi Dataset 1 dan pemetaan kelas Dataset 2."""
     p = Path("data/dataset_stats.json")
     st = json.loads(p.read_text()) if p.exists() else {}
     d1, d2 = st.get("d1"), st.get("d2")
@@ -110,7 +81,7 @@ def annotation_structure(ins):
     axes[2].barh(y, left, color="#00b894", label="dipakai", height=0.6)
     for (r, cnt), rc in zip(d1["kotak_dibuang"].items(), ["#ec4647", "#f2a600", "#6a4ce2", "#6b6b6b"]):
         v = np.array([cnt.get(c, 0) for c in CLASSES], dtype=float)
-        if v.sum() == 0:  # mis. "label di luar 8 kelas": tidak punya batang di 8 kelas
+        if v.sum() == 0:
             continue
         axes[2].barh(y, v, left=left, color=rc, label=r, height=0.6)
         left += v
@@ -136,7 +107,6 @@ def annotation_structure(ins):
         "format": d1.get("format_anotasi"),
         "per_kelas_dibaca": d1["kotak_per_kelas_dibaca"],
     }
-
 
 def class_distribution(man, S, ins):
     tab = man.groupby(["dataset", "split", "label"]).size().unstack("label", fill_value=0)
@@ -166,8 +136,6 @@ def class_distribution(man, S, ins):
     ins["train_counts"] = tr.to_dict()
     ins["imbalance_ratio"] = float(ratio)
     ins["largest"], ins["smallest"] = nz.idxmax(), nz.idxmin()
-
-    # proporsi kelas per split (cek stratifikasi Dataset 1)
     prop = {}
     for sp in ("train", "val", "test"):
         sub = man[(man.dataset == "d1") & (man.split == sp)]["label"].value_counts(normalize=True)
@@ -177,7 +145,6 @@ def class_distribution(man, S, ins):
     d2_classes = present(man[man.dataset == "d2"]["label"])
     ins["d2_classes"] = d2_classes
     ins["d2_missing"] = [c for c in CLASSES if c not in d2_classes]
-
 
 def sample_grid(man):
     rng = np.random.default_rng(0)
@@ -199,7 +166,6 @@ def sample_grid(man):
     fig.tight_layout()
     save(fig, "02_contoh_foto.png")
 
-
 def mean_images(man, S):
     fig, axes = plt.subplots(1, len(CLASSES), figsize=(14, 2.4))
     tr = man[S["train"]]
@@ -212,7 +178,6 @@ def mean_images(man, S):
         ax.set_title(f"{DISPLAY_EN[c]}\n{DISPLAY_ID[c]}", fontsize=9, fontweight="normal")
     fig.suptitle("Rata-rata piksel per kelas (data latih, maks. 400 foto)", fontweight="bold")
     save(fig, "03_foto_rata2.png")
-
 
 def original_sizes(man, ins):
     if "orig_w" not in man or man["orig_w"].isna().all():
@@ -252,8 +217,6 @@ def original_sizes(man, ins):
         "rasio_median": {c: float(d1[d1.label == c]["rasio"].median()) for c in CLASSES if (d1.label == c).any()},
     }
 
-
-# ---------------------------------------------------------------- fitur
 def descriptive(Xtr, names, ins):
     df = pd.DataFrame(Xtr, columns=names)
     desc = df.describe().T
@@ -269,7 +232,6 @@ def descriptive(Xtr, names, ins):
     ins["n_high_skew"] = int((desc["skew"].abs() > 2).sum())
     rng = desc["max"] - desc["min"]
     ins["range_ratio"] = float(rng.max() / max(rng[rng > 0].min(), 1e-12))
-
 
 def boxplots(Xtr, ytr, names, ins):
     idx = {n: i for i, n in enumerate(names)}
@@ -291,7 +253,6 @@ def boxplots(Xtr, ytr, names, ins):
     med = {f: {c: float(np.median(Xtr[ytr == c, idx[f]])) for c in cls} for f in BOX8}
     ins["median_by_class"] = med
 
-
 def correlation(Xtr, names, ins):
     idx = {n: i for i, n in enumerate(names)}
     keys = list(KEY)
@@ -309,8 +270,6 @@ def correlation(Xtr, names, ins):
                     color="white" if abs(C[i, j]) > 0.6 else "#1f1f1f")
     fig.colorbar(im, ax=ax, fraction=0.046)
     ax.set_title("Korelasi Pearson fitur kunci")
-
-    # redundansi seluruh tabel (fitur non-konstan)
     keep = Xtr.std(0) > 0
     Z = Xtr[:, keep]
     R = np.corrcoef(Z.T)
@@ -334,12 +293,10 @@ def correlation(Xtr, names, ins):
     ins["top_corr_pairs"] = [(KEY[a], KEY[b], float(r)) for a, b, r in pairs[:3]]
     ins["pct_pairs_above_09"] = float((absr > 0.9).mean())
     ins["n_pairs_above_09"] = int((absr > 0.9).sum())
-    # fitur yang punya pasangan |r|>0.9 per kelompok
     hi = np.abs(np.nan_to_num(R)) > 0.9
     np.fill_diagonal(hi, False)
     has = hi.any(1)
     ins["redundant_by_group"] = {g: float(has[groups == g].mean()) for g in np.unique(groups)}
-
 
 def anova(Xtr, ytr, names, ins):
     keep = Xtr.std(0) > 0
@@ -386,7 +343,6 @@ def anova(Xtr, ytr, names, ins):
     ins["share_color_top50"] = float(shares[0][0])
     ins["share_color_all"] = float(total[0])
 
-
 def projections(Xtr, ytr, ins):
     keep = Xtr.std(0) > 0
     Z = StandardScaler().fit_transform(Xtr[:, keep])
@@ -431,7 +387,6 @@ def projections(Xtr, ytr, ins):
     ins["pca_k80"] = int(np.searchsorted(cum, 0.8) + 1) if cum[-1] >= 0.8 else None
     ins["pca_k90"] = int(np.searchsorted(cum, 0.9) + 1) if cum[-1] >= 0.9 else None
 
-
 def outliers(Xtr, names, ins):
     q1, q3 = np.percentile(Xtr, 25, axis=0), np.percentile(Xtr, 75, axis=0)
     iqr = q3 - q1
@@ -457,7 +412,6 @@ def outliers(Xtr, names, ins):
     ins["outlier_total"] = float(out.mean())
     ins["feat_over_10pct_outlier"] = int((frac_feat > 0.10).sum())
     ins["rows_over_10pct"] = float((row_has > 0.10).mean())
-
 
 def domain_shift(X, man, names, ins):
     d2 = (man.dataset == "d2").to_numpy()
@@ -487,12 +441,8 @@ def domain_shift(X, man, names, ins):
     save(fig, "11_domain_d1_vs_d2.png")
     ins["domain"] = res
 
-
-# ---------------------------------------------------------------- insight
 def big_shift(ins):
-    """Domain shift D1 vs D2 dianggap nyata kalau effect size fitur kunci minimal sedang (|d| >= 0.5)."""
     return max((abs(r["effect_size_d"]) for r in ins.get("domain", {}).values()), default=0) >= 0.5
-
 
 def write_insight(ins):
     L = []
@@ -648,7 +598,6 @@ def write_insight(ins):
       "karena model yang hanya dilatih Dataset 1 gagal pada foto katalog."))
     (OUT / "insight.md").write_text("\n".join(L) + "\n")
 
-
 def main():
     setup()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -676,7 +625,6 @@ def main():
     write_insight(ins)
     (OUT / "eda_summary.json").write_text(json.dumps(ins, indent=2, default=str))
     print(f"Selesai. Grafik dan insight.md di {OUT}/")
-
 
 if __name__ == "__main__":
     main()
